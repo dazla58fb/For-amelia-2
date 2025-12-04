@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8" />
+    <title>Dla Amelii ❤️</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        body {
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, #ffccd5, #1b002b);
+            font-family: "Segoe UI", system-ui, sans-serif;
+            color: white;
+        }
+
+        .card {
+            position: relative;
+            width: 420px;
+            padding: 40px 28px 32px;
+            text-align: center;
+            background: rgba(0,0,0,0.4);
+            border-radius: 28px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+        }
+
+        /* HEART (now placed ABOVE text, with space) */
+        .heart-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 26px;
+        }
+
+        .heart {
+            position: relative;
+            width: 120px;
+            height: 100px;
+            transform: rotate(-45deg);
+            background: linear-gradient(135deg, #ff3366, #ff8fb0);
+            box-shadow: 0 0 25px rgba(255, 51, 102, 0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: "";
+            position: absolute;
+            width: 120px;
+            height: 100px;
+            border-radius: 50%;
+            background: inherit;
+        }
+
+        .heart::before {
+            top: -60px;
+            left: 0;
+        }
+
+        .heart::after {
+            left: 60px;
+            top: 0;
+        }
+
+        .heart-grow-1 { transform: rotate(-45deg) scale(1.15); }
+        .heart-grow-2 { transform: rotate(-45deg) scale(1.28); }
+        .heart-grow-3 { transform: rotate(-45deg) scale(1.38); }
+        .heart-grow-4 { transform: rotate(-45deg) scale(1.48); }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 18px;
+        }
+
+        .question {
+            font-size: 1.1rem;
+            margin-bottom: 22px;
+            line-height: 1.4;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            border-radius: 999px;
+            padding: 10px 26px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff99cc, #ffe6f0);
+            color: #520021;
+        }
+
+        .btn-no {
+            background: rgba(255,255,255,0.1);
+            color: #ffe0f1;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .tiny {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            margin-bottom: 8px;
+        }
+
+        .message {
+            font-size: 1.08rem;
+            margin-top: 18px;
+            min-height: 1.5em;
+            line-height: 1.4;
+        }
+
+        .hidden { display: none; }
+
+        /* FIREWORKS */
+        #fireworks {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 99;
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff, #ffd166, #ff006e);
+            opacity: 0;
+            animation: burst 1.4s ease-out forwards;
+        }
+
+        @keyframes burst {
+            0% { transform: translate(0,0) scale(0.2); opacity: 1; }
+            70% { opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(1.3); opacity: 0; }
+        }
+    </style>
+</head>
+
+<body>
+<div id="fireworks"></div>
+
+<div class="card">
+    <div class="heart-wrap">
+        <div class="heart" id="heart"></div>
+    </div>
+
+    <h1>Amelia 💌</h1>
+
+    <p class="subtitle">
+        Mam do Ciebie jedno małe, ale bardzo ważne pytanie...
+    </p>
+
+    <p class="question" id="questionText">
+        Amelia, kochasz mnie chociaż odrobinkę?
+    </p>
+
+    <div class="buttons" id="buttons">
+        <button class="btn-yes" id="yesBtn">Tak 💗</button>
+        <button class="btn-no" id="noBtn">Nie 🙈</button>
+    </div>
+
+    <p class="tiny" id="hintText">
+        (Z każdym „nie” moje serce rośnie coraz bardziej...)
+    </p>
+
+    <p class="message" id="message"></p>
+</div>
+
+<script>
+    const heart = document.getElementById("heart");
+    const questionText = document.getElementById("questionText");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const buttons = document.getElementById("buttons");
+    const hintText = document.getElementById("hintText");
+    const message = document.getElementById("message");
+    const fireworks = document.getElementById("fireworks");
+
+    let noCount = 0;
+
+    const texts = [
+        "Amelia, kochasz mnie chociaż odrobinkę?",
+        "Czyli ani troszeczkę? 💔",
+        "Moje serce rośnie... Może jednak trochę mnie lubisz? 🥺",
+        "W środku na pewno jest małe „tak”, prawda? 💖",
+        "Po tylu „nie” moje serce i tak wybiera Ciebie. 💘"
+    ];
+
+    yesBtn.onclick = () => showLove();
+    noBtn.onclick = () => {
+        noCount++;
+        if (noCount >= 4) showLove(true);
+        else {
+            growHeart(noCount);
+            questionText.textContent = texts[noCount];
+        }
+    };
+
+    function growHeart(level) {
+        heart.className = "heart heart-grow-" + level;
+    }
+
+    function showLove(fromNo) {
+        buttons.classList.add("hidden");
+        hintText.classList.add("hidden");
+
+        questionText.textContent =
+            fromNo
+                ? "Po tylu „nie” i tak stoję przy Tobie, Amelia. 💞"
+                : "Dla tego „tak” bije całe moje serce, Amelia. 💘";
+
+        message.innerHTML =
+            "Ja też bardzo Cię kocham, Amelia. 💖<br>Chcę Ci o tym przypominać każdego dnia.";
+
+        launchFireworks();
+    }
+
+    function launchFireworks() {
+        fireworks.innerHTML = "";
+        const bursts = 7, particles = 20;
+
+        for (let i = 0; i < bursts; i++) {
+            const cx = Math.random() * window.innerWidth;
+            const cy = Math.random() * window.innerHeight * 0.6;
+
+            for (let j = 0; j < particles; j++) {
+                const angle = (Math.PI * 2 * j) / particles;
+                const dist = 80 + Math.random() * 80;
+                const dx = Math.cos(angle) * dist;
+                const dy = Math.sin(angle) * dist;
+
+                const p = document.createElement("span");
+                p.className = "particle";
+                p.style.left = cx + "px";
+                p.style.top = cy + "px";
+                p.style.setProperty("--dx", dx + "px");
+                p.style.setProperty("--dy", dy + "px");
+                fireworks.appendChild(p);
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
